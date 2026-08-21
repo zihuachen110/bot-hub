@@ -1,0 +1,30 @@
+name: bot-hub-ci
+
+on:
+  push:
+    paths:
+      - 'bot-hub/**'
+  pull_request:
+    paths:
+      - 'bot-hub/**'
+
+defaults:
+  run:
+    working-directory: bot-hub
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Server tests
+        run: npm test
+      - name: Admin install
+        run: npm install
+        working-directory: bot-hub/apps/admin
+      - name: Admin build
+        run: npm run build
+        working-directory: bot-hub/apps/admin

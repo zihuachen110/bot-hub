@@ -1,0 +1,10 @@
+{
+  "demo": {
+    "url": "http://127.0.0.1:3781/mcp",
+    "description": "项目管理 MCP"
+  },
+  "doc-gen": {
+    "url": "http://127.0.0.1:3782/mcp",
+    "description": "通用文档生成 MCP（PPT；Excel/Word 规划中）"
+  }
+}

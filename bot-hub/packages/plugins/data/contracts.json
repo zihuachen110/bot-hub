@@ -1,0 +1,35 @@
+[
+  {
+    "id": "HT-2024-001",
+    "name": "电商平台开发合同",
+    "projectId": "88",
+    "amount": 860000,
+    "status": "active",
+    "party": "华东零售科技有限公司",
+    "owner": "张敏",
+    "startDate": "2024-03-01",
+    "endDate": "2025-02-28"
+  },
+  {
+    "id": "HT-2024-002",
+    "name": "周末运维服务合同",
+    "projectId": "weekend",
+    "amount": 120000,
+    "status": "draft",
+    "party": "迅达运维服务部",
+    "owner": "测试同学",
+    "startDate": "2024-06-01",
+    "endDate": "2024-12-31"
+  },
+  {
+    "id": "HT-2023-018",
+    "name": "年度技术支持合同",
+    "projectId": "",
+    "amount": 350000,
+    "status": "done",
+    "party": "云启信息技术有限公司",
+    "owner": "演示负责人",
+    "startDate": "2023-01-01",
+    "endDate": "2023-12-31"
+  }
+]

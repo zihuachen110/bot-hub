@@ -1,0 +1,11 @@
+node_modules/
+.env
+*.log
+__pycache__/
+*.pyc
+.cursor/
+bot-hub/node_modules/
+bot-hub/apps/admin/node_modules/
+bot-hub/packages/server/data/bot-hub.db
+bot-hub/packages/server/data/kb-uploads/
+~$*

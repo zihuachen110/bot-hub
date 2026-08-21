@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文档生成 · 宿主演示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --accent: #0369a1;
+      --line: #e2e8f0;
+      --font: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      min-height: 100dvh;
+      background:
+        radial-gradient(900px 420px at 10% -10%, #bae6fd 0%, transparent 55%),
+        var(--bg);
+    }
+    .top {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #0369a1, #38bdf8);
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .nav a:hover { background: #f1f5f9; color: var(--ink); }
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 40px 24px 120px;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin: 0 0 28px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 16px;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .hint {
+      margin-top: 28px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #e0f2fe;
+      color: #0c4a6e;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.06);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      文档工作台
+    </div>
+    <nav class="nav">
+      <a href="/demo/docs.html">文档生成</a>
+      <a href="/demo/release.html">发布助手</a>
+      <a href="/demo/project.html">项目问答</a>
+      <a href="/admin/">管理台</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>通用文档生成（MCP）</h1>
+    <p class="lead">
+      右下角助手已绑定应用 <code>ops-docs</code> 与 MCP Server <code>doc-gen</code>。
+      当前可生成 PowerPoint；Excel / Word 已在服务里预留扩展位。
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>PPT 已就绪</h3>
+        <p>试着说「做一份产品汇报 PPT」，助手会调用 <code>generate_pptx</code> 并返回下载链接。</p>
+      </div>
+      <div class="card">
+        <h3>主题与版式</h3>
+        <p>支持 blue / light / green；版式含封面、章节、要点、双栏、结尾。</p>
+      </div>
+      <div class="card">
+        <h3>后续扩展</h3>
+        <p>同一 MCP 可继续加 <code>generate_xlsx</code>、<code>generate_docx</code>，无需改中台。</p>
+      </div>
+    </div>
+
+    <div class="hint">
+      生成文件下载地址形如 <code>http://127.0.0.1:3782/files/xxx.pptx</code>。
+      也可直接打开文档服务首页查看能力：<a href="http://127.0.0.1:3782/">http://127.0.0.1:3782/</a>
+    </div>
+  </main>
+
+  <script>
+    window.BotHubConfig = {
+      endpoint: location.origin,
+      appId: 'ops-docs',
+      appSecret: 'sk-demo-ops-docs',
+      user: { id: 'demo-docs', name: '文档用户' },
+      context: { page: 'docs-home' }
+    };
+  </script>
+  <script src="/embed.js" defer></script>
+</body>
+</html>

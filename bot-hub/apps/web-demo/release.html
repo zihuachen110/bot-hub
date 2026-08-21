@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>发布中心 · 知识库演示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --ink: #111827;
+      --ink-2: #374151;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --warn: #b45309;
+      --radius: 10px;
+      --font: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #ecfeff 0%, transparent 220px),
+        var(--bg);
+      min-height: 100dvh;
+    }
+    .top {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 20px;
+      background: rgba(255,255,255,.92);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      margin-right: 12px;
+    }
+    .nav a.active { color: var(--ink); font-weight: 600; }
+    .chip {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--accent-soft);
+      color: #115e59;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 120px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+    .lead { color: var(--muted); margin: 0 0 24px; line-height: 1.6; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+    .meta {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .meta strong { color: var(--ink); font-weight: 600; }
+    .list { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; line-height: 1.7; }
+    .ask {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ask button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--ink-2);
+    }
+    .ask button:hover { border-color: var(--accent); color: var(--accent); }
+    .note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: #f3f4f6;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Release <span>Center</span></div>
+    <nav class="nav">
+      <a class="active" href="/demo/release.html">发布看板</a>
+      <a href="/demo/project.html">项目</a>
+      <a href="http://127.0.0.1:3781/">项目管理</a>
+      <a href="/admin/knowledge">知识库</a>
+    </nav>
+    <span class="chip">appId · ops-release</span>
+  </header>
+
+  <main>
+    <h1>本周发布看板</h1>
+    <p class="lead">
+      这是<strong>中台知识库</strong>演示宿主：左下角挂的是「发布助手」，
+      回答来自管理台可维护的《研发发布手册》，不是写死词条。
+    </p>
+
+    <div class="grid">
+      <section class="card">
+        <h2>待发布 · payment-gateway</h2>
+        <div class="meta">
+          <div><strong>版本</strong> v2.14.0 · 灰度 5%</div>
+          <div><strong>窗口</strong> 今日 14:00–16:00</div>
+          <div><strong>负责人</strong> 演示同学</div>
+          <div><strong>风险</strong> 含配置开关变更，需确认回滚方案</div>
+        </div>
+        <div class="ask">
+          <button type="button" data-q="今天还能发版吗？发布窗口是什么时候？">问：发布窗口</button>
+          <button type="button" data-q="发布前要检查哪些项？">问：发布前检查</button>
+          <button type="button" data-q="灰度怎么做？出问题如何回滚？">问：灰度与回滚</button>
+          <button type="button" data-q="能不能周末发布？">问：周末发布</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>演示说明</h2>
+        <ul class="list">
+          <li>应用 <code>ops-release</code> 绑定能力 <code>knowledge-retrieval</code></li>
+          <li>知识库 <code>release-handbook</code> 可在管理台改文档</li>
+          <li>改完文档再问，答案会跟着变（无需改代码）</li>
+        </ul>
+        <p class="note">
+          试用：点上方快捷问法，或直接在左下角机器人输入。
+          管理入口：<a href="/admin/knowledge">/admin/knowledge</a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    window.BotHubConfig = {
+      endpoint: location.origin,
+      appId: 'ops-release',
+      appSecret: 'sk-demo-ops-release',
+      user: { id: 'demo-release', name: '发布同学' },
+      context: { page: 'release-board', module: 'payment-gateway' }
+    };
+
+    document.querySelectorAll('[data-q]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = btn.getAttribute('data-q');
+        window.dispatchEvent(new CustomEvent('bot-hub:ask', { detail: { message: q } }));
+        // 兼容：若 embed 未监听自定义事件，尝试打开面板并填入
+        const input = document.querySelector('#bot-hub-input, .bot-hub-input, textarea[data-bot-hub]');
+        if (input) {
+          input.value = q;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
+        }
+      });
+    });
+  </script>
+  <script src="/embed.js" defer></script>
+</body>
+</html>

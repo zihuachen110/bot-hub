@@ -1,0 +1,29 @@
+{
+  "name": "bot-hub",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "插件化 AI 机器人中台 — Embed SDK + Hub 网关 + 插件运行时",
+  "scripts": {
+    "start": "node scripts/start-all.mjs",
+    "start:gateway": "node packages/server/src/gateway.js",
+    "start:admin": "node packages/server/src/admin-api.js",
+    "start:runtime": "node packages/server/src/runtime-api.js",
+    "start:project": "node packages/project-service/launch.js packages/project-service/http_server.py",
+    "start:doc-gen": "node packages/doc-gen-service/src/index.js",
+    "dev": "node --watch scripts/start-all.mjs",
+    "admin:dev": "npm run dev --prefix apps/admin",
+    "admin:build": "npm run build --prefix apps/admin",
+    "build": "npm run admin:build",
+    "test": "node scripts/test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "mammoth": "^1.11.0",
+    "pdf-parse": "^1.1.1",
+    "zod": "^4.4.3"
+  }
+}

@@ -1,0 +1,31 @@
+# 端口以 PORTS.md 为准；容器内 Hub 会拉起 3781 / 3782（仅本机回环，一般不对外映射）
+services:
+  bot-hub:
+    build: .
+    ports:
+      - "3780:3780"
+    environment:
+      PORT: "3780"
+      BOT_HUB_HTTP: "http://127.0.0.1:3780"
+      BOT_HUB_PROJECT_HOST: "127.0.0.1"
+      BOT_HUB_PROJECT_PORT: "3781"
+      BOT_HUB_PROJECT_HTTP: "http://127.0.0.1:3781"
+      BOT_HUB_DOC_GEN_HOST: "127.0.0.1"
+      BOT_HUB_DOC_GEN_PORT: "3782"
+      BOT_HUB_DOC_GEN_HTTP: "http://127.0.0.1:3782"
+      BOT_HUB_ADMIN_PORT: "5173"
+      BOT_HUB_ADMIN_USER: admin
+      BOT_HUB_ADMIN_PASS: admin
+      BOT_HUB_DB_PATH: /data/bot-hub.db
+      BOT_HUB_ALLOW_MOCK: "true"
+      BOT_HUB_CORS_ORIGINS: "*"
+      BOT_HUB_RATE_LIMIT: "60"
+      # BOT_HUB_API_KEY: sk-...
+      # BOT_HUB_API_BASE: https://api.openai.com/v1
+      # BOT_HUB_MODEL: gpt-4o-mini
+    volumes:
+      - bot-hub-data:/data
+    restart: unless-stopped
+
+volumes:
+  bot-hub-data:

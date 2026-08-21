@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>项目管理系统</title>
+  <style>
+    :root {
+      --sidebar: #001529;
+      --sidebar-2: #000c17;
+      --menu-hover: #11263c;
+      --primary: #1677ff;
+      --primary-2: #0958d9;
+      --primary-soft: #e6f4ff;
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --ink: rgba(0, 0, 0, 0.88);
+      --ink-2: rgba(0, 0, 0, 0.65);
+      --muted: rgba(0, 0, 0, 0.45);
+      --line: #f0f0f0;
+      --border: #d9d9d9;
+      --danger: #ff4d4f;
+      --warn: #fa8c16;
+      --ok: #52c41a;
+      --shadow: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    button, input, select { font: inherit; }
+    a { color: var(--primary); }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 100%;
+    }
+    .aside {
+      background: var(--sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .logo {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      background: var(--sidebar-2);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .logo i {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      font-style: normal;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    nav { padding: 12px 8px; }
+    .nav-group {
+      margin: 16px 12px 8px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.35);
+    }
+    .menu {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.75);
+      text-align: left;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .menu:hover { background: var(--menu-hover); color: #fff; }
+    .menu.active { background: var(--primary); color: #fff; }
+    .aside-foot {
+      margin-top: auto;
+      padding: 16px 20px 20px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.35);
+    }
+    .main { min-width: 0; display: flex; flex-direction: column; }
+    .header {
+      height: 56px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .crumb { color: var(--ink-2); }
+    .crumb b { color: var(--ink); font-weight: 600; }
+    .user { color: var(--ink-2); font-size: 13px; }
+    .page { padding: 16px 24px 80px; }
+    .card {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .stat { padding: 8px 4px; }
+    .stat span { display: block; color: var(--muted); font-size: 13px; }
+    .stat b { display: block; margin-top: 8px; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .filters { display: flex; gap: 8px; }
+    .input, .select {
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 11px;
+      background: #fff;
+      color: var(--ink);
+      min-width: 220px;
+    }
+    .input:focus, .select:focus, .field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.15);
+    }
+    .btn {
+      height: 32px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 0 15px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn.primary:hover { background: var(--primary-2); border-color: var(--primary-2); color: #fff; }
+    .btn.link {
+      height: auto;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      padding: 0 8px;
+    }
+    .btn.link.danger { color: var(--danger); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.data th, table.data td {
+      text-align: left;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    table.data th {
+      background: #fafafa;
+      color: var(--ink-2);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    table.data tbody tr:hover { background: #fafafa; }
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+    }
+    .track {
+      flex: 1;
+      height: 6px;
+      background: #f0f0f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .fill { height: 100%; background: var(--primary); }
+    .tag {
+      display: inline-block;
+      padding: 0 8px;
+      height: 22px;
+      line-height: 22px;
+      border-radius: 4px;
+      font-size: 12px;
+      background: #f5f5f5;
+      color: var(--ink-2);
+    }
+    .tag.warn { background: #fff7e6; color: var(--warn); }
+    .tag.ok { background: #f6ffed; color: #389e0d; }
+    .tag.info { background: var(--primary-soft); color: var(--primary-2); }
+    .tag.muted { background: #f5f5f5; color: var(--muted); }
+    .tag.danger { background: #fff2f0; color: var(--danger); }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .empty {
+      padding: 48px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .dash-list { margin: 0; padding: 0; list-style: none; }
+    .dash-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .dash-list li:last-child { border-bottom: 0; }
+    .muted { color: var(--muted); }
+    .setting p { color: var(--ink-2); line-height: 1.7; max-width: 56ch; }
+    .hidden { display: none !important; }
+
+    .mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 40;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(480px, 100%);
+      height: 100%;
+      background: #fff;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+    .drawer-h {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 600;
+    }
+    .drawer-b { padding: 20px; overflow: auto; flex: 1; }
+    .drawer-f {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--line);
+    }
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink-2);
+    }
+    .field input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 11px;
+    }
+    .field input:disabled { background: #f5f5f5; color: var(--muted); }
+    .grid-2, .grid-4 { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-4 { grid-template-columns: 1fr 1fr; }
+    .toast { min-height: 20px; margin-top: 4px; color: var(--ok); font-size: 13px; }
+    .toast.err { color: var(--danger); }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .aside { display: none; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="aside">
+      <div class="logo"><i>项</i>项目管理系统</div>
+      <nav>
+        <div class="nav-group">工作</div>
+        <button type="button" class="menu" data-view="home">工作台</button>
+        <button type="button" class="menu active" data-view="list">项目列表</button>
+        <button type="button" class="menu" data-view="contracts">合同列表</button>
+        <button type="button" class="menu" data-view="tasks">任务统计</button>
+        <div class="nav-group">系统</div>
+        <button type="button" class="menu" data-view="settings">系统设置</button>
+      </nav>
+      <div class="aside-foot">OPS · 研发交付</div>
+    </aside>
+
+    <div class="main">
+      <header class="header">
+        <div class="crumb">项目管理 / <b id="crumb">项目列表</b></div>
+        <div class="user">张敏 · 项目经理</div>
+      </header>
+
+      <div class="page">
+        <section id="view-home" class="hidden">
+          <div class="stats">
+            <div class="card stat"><span>项目总数</span><b id="homeCount">0</b></div>
+            <div class="card stat"><span>风险项</span><b id="homeRisk">0</b></div>
+            <div class="card stat"><span>进行中任务</span><b id="homeDoing">0</b></div>
+            <div class="card stat"><span>已完成任务</span><b id="homeDone">0</b></div>
+          </div>
+          <div class="card">
+            <div class="toolbar"><b>最近更新</b></div>
+            <ul class="dash-list" id="homeRecent"></ul>
+          </div>
+        </section>
+
+        <section id="view-list">
+          <div class="card">
+            <div class="toolbar">
+              <div class="filters">
+                <input class="input" id="q" placeholder="搜索项目名称 / 编号 / 负责人" />
+                <select class="select" id="riskFilter" style="min-width: 140px">
+                  <option value="all">全部风险</option>
+                  <option value="hot">有风险</option>
+                  <option value="ok">无风险</option>
+                </select>
+              </div>
+              <button type="button" class="btn primary" id="btnNew">新建项目</button>
+            </div>
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>编号</th>
+                  <th>项目名称</th>
+                  <th>进度</th>
+                  <th>风险</th>
+                  <th>负责人</th>
+                  <th>任务</th>
+                  <th>更新时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+            <div class="empty hidden" id="empty">暂无项目，请点击右上角「新建项目」</div>
+            <div class="pager"><span id="pageInfo">共 0 条</span><span>每页 50 条</span></div>
+          </div>
+        </section>
+
+        <section id="view-contracts" class="hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div class="filters">
+                <input class="input" id="cq" placeholder="搜索合同名称 / 编号 / 对方 / 负责人" />
+                <select class="select" id="statusFilter" style="min-width: 140px">
+                  <option value="all">全部状态</option>
+                  <option value="draft">草稿</option>
+                  <option value="active">执行中</option>
+                  <option value="done">已完成</option>
+                  <option value="terminated">已终止</option>
+                </select>
+              </div>
+              <button type="button" class="btn primary" id="btnNewContract">新建合同</button>
+            </div>
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>编号</th>
+                  <th>合同名称</th>
+                  <th>关联项目</th>
+                  <th>金额</th>
+                  <th>状态</th>
+                  <th>对方单位</th>
+                  <th>负责人</th>
+                  <th>有效期</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="contractBody"></tbody>
+            </table>
+            <div class="empty hidden" id="contractEmpty">暂无合同，请点击右上角「新建合同」</div>
+            <div class="pager"><span id="contractPageInfo">共 0 条</span><span>每页 50 条</span></div>
+          </div>
+        </section>
+
+        <section id="view-tasks" class="hidden">
+          <div class="card">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>项目</th>
+                  <th>未开始</th>
+                  <th>进行中</th>
+                  <th>已完成</th>
+                  <th>逾期</th>
+                </tr>
+              </thead>
+              <tbody id="taskBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="view-settings" class="hidden">
+          <div class="card setting">
+            <p>本系统为独立项目管理后台，数据保存在本地 SQLite。左下角助手由 Bot Hub 嵌入（应用 ops-mcp，经 MCP 调本系统工具），对话中的增删改查与本页共用同一份数据。</p>
+            <p class="muted">可试问：创建一个叫支付网关的项目 / 列出项目 / 把支付网关进度改成 30%</p>
+            <p class="muted">服务地址：http://127.0.0.1:3781/</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="mask hidden" id="mask"></div>
+  <aside class="drawer hidden" id="drawer" aria-label="项目编辑">
+    <div class="drawer-h">
+      <span id="drawerTitle">新建项目</span>
+      <button type="button" class="btn link" id="btnClose">关闭</button>
+    </div>
+    <div class="drawer-b">
+      <form id="form">
+        <div class="grid-2">
+          <div class="field">
+            <label for="fId">编号</label>
+            <input id="fId" placeholder="留空自动分配" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="fName">项目名称</label>
+            <input id="fName" required autocomplete="off" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="fOwner">负责人</label>
+            <input id="fOwner" />
+          </div>
+          <div class="field">
+            <label for="fProgress">进度</label>
+            <input id="fProgress" placeholder="30%" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fRisk">风险项数量</label>
+          <input id="fRisk" type="number" min="0" value="0" />
+        </div>
+        <div class="grid-4">
+          <div class="field"><label for="tTodo">未开始</label><input id="tTodo" type="number" min="0" value="0" /></div>
+          <div class="field"><label for="tDoing">进行中</label><input id="tDoing" type="number" min="0" value="0" /></div>
+          <div class="field"><label for="tDone">已完成</label><input id="tDone" type="number" min="0" value="0" /></div>
+          <div class="field"><label for="tOverdue">逾期</label><input id="tOverdue" type="number" min="0" value="0" /></div>
+        </div>
+        <div class="toast" id="toast"></div>
+      </form>
+    </div>
+    <div class="drawer-f">
+      <button type="button" class="btn" id="btnCancel">取消</button>
+      <button type="submit" class="btn primary" form="form">保存</button>
+    </div>
+  </aside>
+
+  <div class="mask hidden" id="contractMask"></div>
+  <aside class="drawer hidden" id="contractDrawer" aria-label="合同编辑">
+    <div class="drawer-h">
+      <span id="contractDrawerTitle">新建合同</span>
+      <button type="button" class="btn link" id="btnCloseContract">关闭</button>
+    </div>
+    <div class="drawer-b">
+      <form id="contractForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="cId">编号</label>
+            <input id="cId" placeholder="留空自动分配" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="cName">合同名称</label>
+            <input id="cName" required autocomplete="off" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cProject">关联项目编号</label>
+            <input id="cProject" placeholder="可选，如 88" list="projectOptions" />
+            <datalist id="projectOptions"></datalist>
+          </div>
+          <div class="field">
+            <label for="cAmount">金额（元）</label>
+            <input id="cAmount" type="number" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cStatus">状态</label>
+            <select class="select" id="cStatus" style="width: 100%; min-width: 0">
+              <option value="draft">草稿</option>
+              <option value="active">执行中</option>
+              <option value="done">已完成</option>
+              <option value="terminated">已终止</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cOwner">负责人</label>
+            <input id="cOwner" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cParty">对方单位</label>
+          <input id="cParty" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cStart">开始日期</label>
+            <input id="cStart" type="date" />
+          </div>
+          <div class="field">
+            <label for="cEnd">结束日期</label>
+            <input id="cEnd" type="date" />
+          </div>
+        </div>
+        <div class="toast" id="contractToast"></div>
+      </form>
+    </div>
+    <div class="drawer-f">
+      <button type="button" class="btn" id="btnCancelContract">取消</button>
+      <button type="submit" class="btn primary" form="contractForm">保存</button>
+    </div>
+  </aside>
+
+  <script>
+    window.BotHubConfig = {
+      endpoint: '__BOT_HUB_ENDPOINT__',
+      appId: 'ops-mcp',
+      appSecret: 'sk-demo-ops-mcp',
+      user: { id: 'ops-pm', name: '张敏' },
+      context: { page: 'project-list', host: 'ops-pm', projectId: '' },
+    };
+  </script>
+  <script src="__BOT_HUB_ENDPOINT__/embed.js" defer></script>
+  <script>
+    const titles = {
+      home: '工作台',
+      list: '项目列表',
+      contracts: '合同列表',
+      tasks: '任务统计',
+      settings: '系统设置',
+    };
+    const statusTagClass = {
+      draft: 'muted',
+      active: 'info',
+      done: 'ok',
+      terminated: 'danger',
+    };
+    const tbody = document.getElementById('tbody');
+    const empty = document.getElementById('empty');
+    const toast = document.getElementById('toast');
+    const form = document.getElementById('form');
+    const fId = document.getElementById('fId');
+    const drawer = document.getElementById('drawer');
+    const mask = document.getElementById('mask');
+    const contractBody = document.getElementById('contractBody');
+    const contractEmpty = document.getElementById('contractEmpty');
+    const contractToast = document.getElementById('contractToast');
+    const contractForm = document.getElementById('contractForm');
+    const cId = document.getElementById('cId');
+    const contractDrawer = document.getElementById('contractDrawer');
+    const contractMask = document.getElementById('contractMask');
+    let items = [];
+    let contracts = [];
+    let selectedId = '';
+    let selectedContractId = '';
+    let currentView = 'list';
+
+    function num(el) { return Number(el.value || 0); }
+    function pct(raw) {
+      const n = parseInt(String(raw || '0'), 10);
+      return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
+    }
+    function prettyTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString('zh-CN', { hour12: false });
+    }
+    function formatAmount(n) {
+      const v = Number(n || 0);
+      return v.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+    }
+    function projectLabel(projectId) {
+      if (!projectId) return '—';
+      const hit = items.find((p) => p.id === projectId);
+      return hit ? `${hit.name}（${hit.id}）` : projectId;
+    }
+    function showToast(text, err = false) {
+      toast.textContent = text;
+      toast.classList.toggle('err', err);
+    }
+    function showContractToast(text, err = false) {
+      contractToast.textContent = text;
+      contractToast.classList.toggle('err', err);
+    }
+    function payload() {
+      return {
+        name: document.getElementById('fName').value.trim(),
+        owner: document.getElementById('fOwner').value.trim() || '演示负责人',
+        progress: document.getElementById('fProgress').value.trim() || '0%',
+        risk: num(document.getElementById('fRisk')),
+        tasks: {
+          todo: num(document.getElementById('tTodo')),
+          doing: num(document.getElementById('tDoing')),
+          done: num(document.getElementById('tDone')),
+          overdue: num(document.getElementById('tOverdue')),
+        },
+      };
+    }
+    function contractPayload() {
+      return {
+        name: document.getElementById('cName').value.trim(),
+        projectId: document.getElementById('cProject').value.trim(),
+        amount: num(document.getElementById('cAmount')),
+        status: document.getElementById('cStatus').value,
+        party: document.getElementById('cParty').value.trim(),
+        owner: document.getElementById('cOwner').value.trim() || '演示负责人',
+        startDate: document.getElementById('cStart').value,
+        endDate: document.getElementById('cEnd').value,
+      };
+    }
+    function setView(name) {
+      currentView = name;
+      document.getElementById('crumb').textContent = titles[name];
+      document.querySelectorAll('.menu').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.view === name);
+      });
+      ['home', 'list', 'contracts', 'tasks', 'settings'].forEach((id) => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== name);
+      });
+      if (window.BotHubConfig?.context) window.BotHubConfig.context.page = name;
+    }
+    function syncProjectOptions() {
+      const list = document.getElementById('projectOptions');
+      list.replaceChildren();
+      items.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.label = p.name || p.id;
+        list.append(opt);
+      });
+    }
+    function openDrawer(p) {
+      selectedId = p ? p.id : '';
+      fId.value = p ? p.id : '';
+      fId.disabled = !!p;
+      document.getElementById('fName').value = p ? p.name || '' : '';
+      document.getElementById('fOwner').value = p ? p.owner || '' : '';
+      document.getElementById('fProgress').value = p ? p.progress || '0%' : '0%';
+      document.getElementById('fRisk').value = p ? Number(p.risk || 0) : 0;
+      const t = (p && p.tasks) || {};
+      document.getElementById('tTodo').value = t.todo || 0;
+      document.getElementById('tDoing').value = t.doing || 0;
+      document.getElementById('tDone').value = t.done || 0;
+      document.getElementById('tOverdue').value = t.overdue || 0;
+      document.getElementById('drawerTitle').textContent = p ? '编辑项目' : '新建项目';
+      showToast('');
+      drawer.classList.remove('hidden');
+      mask.classList.remove('hidden');
+      if (window.BotHubConfig?.context) window.BotHubConfig.context.projectId = p ? p.id : '';
+      document.getElementById('fName').focus();
+    }
+    function closeDrawer() {
+      drawer.classList.add('hidden');
+      mask.classList.add('hidden');
+      selectedId = '';
+      if (window.BotHubConfig?.context) window.BotHubConfig.context.projectId = '';
+    }
+    function openContractDrawer(c) {
+      selectedContractId = c ? c.id : '';
+      cId.value = c ? c.id : '';
+      cId.disabled = !!c;
+      document.getElementById('cName').value = c ? c.name || '' : '';
+      document.getElementById('cProject').value = c ? c.projectId || '' : '';
+      document.getElementById('cAmount').value = c ? Number(c.amount || 0) : 0;
+      document.getElementById('cStatus').value = c ? c.status || 'draft' : 'draft';
+      document.getElementById('cParty').value = c ? c.party || '' : '';
+      document.getElementById('cOwner').value = c ? c.owner || '' : '';
+      document.getElementById('cStart').value = c ? c.startDate || '' : '';
+      document.getElementById('cEnd').value = c ? c.endDate || '' : '';
+      document.getElementById('contractDrawerTitle').textContent = c ? '编辑合同' : '新建合同';
+      showContractToast('');
+      syncProjectOptions();
+      contractDrawer.classList.remove('hidden');
+      contractMask.classList.remove('hidden');
+      document.getElementById('cName').focus();
+    }
+    function closeContractDrawer() {
+      contractDrawer.classList.add('hidden');
+      contractMask.classList.add('hidden');
+      selectedContractId = '';
+    }
+    function filtered() {
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const risk = document.getElementById('riskFilter').value;
+      return items.filter((p) => {
+        const blob = `${p.id} ${p.name} ${p.owner}`.toLowerCase();
+        if (q && !blob.includes(q)) return false;
+        if (risk === 'hot' && !(Number(p.risk) > 0)) return false;
+        if (risk === 'ok' && Number(p.risk) > 0) return false;
+        return true;
+      });
+    }
+    function filteredContracts() {
+      const q = document.getElementById('cq').value.trim().toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      return contracts.filter((c) => {
+        const blob = `${c.id} ${c.name} ${c.party} ${c.owner} ${c.projectId}`.toLowerCase();
+        if (q && !blob.includes(q)) return false;
+        if (status !== 'all' && c.status !== status) return false;
+        return true;
+      });
+    }
+    function renderContracts() {
+      const rows = filteredContracts();
+      contractBody.replaceChildren();
+      contractEmpty.classList.toggle('hidden', rows.length > 0);
+      document.getElementById('contractPageInfo').textContent = `共 ${rows.length} 条`;
+      for (const c of rows) {
+        const tr = document.createElement('tr');
+        const id = document.createElement('td');
+        id.textContent = c.id;
+        const name = document.createElement('td');
+        name.textContent = c.name || '—';
+        const project = document.createElement('td');
+        project.textContent = projectLabel(c.projectId);
+        const amount = document.createElement('td');
+        amount.textContent = formatAmount(c.amount);
+        const status = document.createElement('td');
+        const tag = document.createElement('span');
+        tag.className = `tag ${statusTagClass[c.status] || 'muted'}`;
+        tag.textContent = c.statusLabel || c.status || '—';
+        status.append(tag);
+        const party = document.createElement('td');
+        party.textContent = c.party || '—';
+        const owner = document.createElement('td');
+        owner.textContent = c.owner || '—';
+        const period = document.createElement('td');
+        period.textContent = (c.startDate || c.endDate)
+          ? `${c.startDate || '—'} ~ ${c.endDate || '—'}`
+          : '—';
+        const ops = document.createElement('td');
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'btn link';
+        edit.textContent = '编辑';
+        edit.addEventListener('click', () => openContractDrawer(c));
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn link danger';
+        del.textContent = '删除';
+        del.addEventListener('click', () => onDeleteContract(c));
+        ops.append(edit, del);
+        tr.append(id, name, project, amount, status, party, owner, period, ops);
+        contractBody.append(tr);
+      }
+    }
+    function render() {
+      const rows = filtered();
+      tbody.replaceChildren();
+      empty.classList.toggle('hidden', rows.length > 0);
+      document.getElementById('pageInfo').textContent = `共 ${rows.length} 条`;
+      document.getElementById('homeCount').textContent = String(items.length);
+      document.getElementById('homeRisk').textContent = String(items.reduce((s, p) => s + Number(p.risk || 0), 0));
+      document.getElementById('homeDoing').textContent = String(items.reduce((s, p) => s + Number(p.tasks?.doing || 0), 0));
+      document.getElementById('homeDone').textContent = String(items.reduce((s, p) => s + Number(p.tasks?.done || 0), 0));
+
+      const recent = document.getElementById('homeRecent');
+      recent.replaceChildren();
+      items.slice(0, 6).forEach((p) => {
+        const li = document.createElement('li');
+        const left = document.createElement('span');
+        left.textContent = `${p.name}（${p.id}）`;
+        const right = document.createElement('span');
+        right.className = 'muted';
+        right.textContent = `${p.progress || '0%'} · ${p.owner || '—'}`;
+        li.append(left, right);
+        recent.append(li);
+      });
+
+      const taskBody = document.getElementById('taskBody');
+      taskBody.replaceChildren();
+      items.forEach((p) => {
+        const tr = document.createElement('tr');
+        const t = p.tasks || {};
+        [p.name || p.id, t.todo || 0, t.doing || 0, t.done || 0, t.overdue || 0].forEach((v) => {
+          const td = document.createElement('td');
+          td.textContent = String(v);
+          tr.append(td);
+        });
+        taskBody.append(tr);
+      });
+
+      for (const p of rows) {
+        const tr = document.createElement('tr');
+        const id = document.createElement('td');
+        id.textContent = p.id;
+        const name = document.createElement('td');
+        name.textContent = p.name || '—';
+        const prog = document.createElement('td');
+        const wrap = document.createElement('div');
+        wrap.className = 'progress';
+        const n = document.createElement('span');
+        n.textContent = p.progress || '0%';
+        const track = document.createElement('div');
+        track.className = 'track';
+        const fill = document.createElement('div');
+        fill.className = 'fill';
+        fill.style.width = `${pct(p.progress)}%`;
+        track.append(fill);
+        wrap.append(n, track);
+        prog.append(wrap);
+        const risk = document.createElement('td');
+        const tag = document.createElement('span');
+        tag.className = Number(p.risk) > 0 ? 'tag warn' : 'tag ok';
+        tag.textContent = Number(p.risk) > 0 ? `${p.risk} 项` : '正常';
+        risk.append(tag);
+        const owner = document.createElement('td');
+        owner.textContent = p.owner || '—';
+        const tasks = document.createElement('td');
+        const t = p.tasks || {};
+        tasks.textContent = `${t.todo || 0}/${t.doing || 0}/${t.done || 0}/${t.overdue || 0}`;
+        const time = document.createElement('td');
+        time.textContent = prettyTime(p.updatedAt);
+        const ops = document.createElement('td');
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'btn link';
+        edit.textContent = '编辑';
+        edit.addEventListener('click', () => openDrawer(p));
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn link danger';
+        del.textContent = '删除';
+        del.addEventListener('click', () => onDelete(p));
+        ops.append(edit, del);
+        tr.append(id, name, prog, risk, owner, tasks, time, ops);
+        tbody.append(tr);
+      }
+      renderContracts();
+      syncProjectOptions();
+    }
+    async function onDelete(p) {
+      if (!confirm(`确认删除项目「${p.name || p.id}」？删除后不可恢复。`)) return;
+      const res = await fetch(`/projects/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return alert(data.error || '删除失败');
+      if (selectedId === p.id) closeDrawer();
+      await reload();
+    }
+    async function onDeleteContract(c) {
+      if (!confirm(`确认删除合同「${c.name || c.id}」？删除后不可恢复。`)) return;
+      const res = await fetch(`/contracts/${encodeURIComponent(c.id)}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return alert(data.error || '删除失败');
+      if (selectedContractId === c.id) closeContractDrawer();
+      await reloadContracts();
+    }
+    async function reload() {
+      const res = await fetch('/projects');
+      const data = await res.json();
+      items = data.projects || [];
+      render();
+    }
+    async function reloadContracts() {
+      const res = await fetch('/contracts');
+      const data = await res.json();
+      contracts = data.contracts || [];
+      renderContracts();
+    }
+    document.querySelectorAll('.menu').forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.dataset.view));
+    });
+    document.getElementById('btnNew').onclick = () => openDrawer(null);
+    document.getElementById('btnClose').onclick = closeDrawer;
+    document.getElementById('btnCancel').onclick = closeDrawer;
+    document.getElementById('mask').onclick = closeDrawer;
+    document.getElementById('btnNewContract').onclick = () => openContractDrawer(null);
+    document.getElementById('btnCloseContract').onclick = closeContractDrawer;
+    document.getElementById('btnCancelContract').onclick = closeContractDrawer;
+    document.getElementById('contractMask').onclick = closeContractDrawer;
+    document.getElementById('q').addEventListener('input', render);
+    document.getElementById('riskFilter').addEventListener('change', render);
+    document.getElementById('cq').addEventListener('input', renderContracts);
+    document.getElementById('statusFilter').addEventListener('change', renderContracts);
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const body = payload();
+      if (!body.name) return showToast('请填写项目名称', true);
+      try {
+        const creating = !selectedId;
+        const res = creating
+          ? await fetch('/projects', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...body, id: fId.value.trim() || undefined }),
+            })
+          : await fetch(`/projects/${encodeURIComponent(selectedId)}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return showToast(data.error || '保存失败', true);
+        showToast(creating ? `已创建 ${data.project.id}` : '保存成功');
+        await reload();
+        closeDrawer();
+      } catch (err) {
+        showToast(err.message || String(err), true);
+      }
+    });
+    contractForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const body = contractPayload();
+      if (!body.name) return showContractToast('请填写合同名称', true);
+      try {
+        const creating = !selectedContractId;
+        const res = creating
+          ? await fetch('/contracts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...body, id: cId.value.trim() || undefined }),
+            })
+          : await fetch(`/contracts/${encodeURIComponent(selectedContractId)}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return showContractToast(data.error || '保存失败', true);
+        showContractToast(creating ? `已创建 ${data.contract.id}` : '保存成功');
+        await reloadContracts();
+        closeContractDrawer();
+      } catch (err) {
+        showContractToast(err.message || String(err), true);
+      }
+    });
+    Promise.all([reload(), reloadContracts()]);
+    setInterval(() => {
+      if (!drawer.classList.contains('hidden') || !contractDrawer.classList.contains('hidden')) return;
+      Promise.all([reload(), reloadContracts()]);
+    }, 8000);
+  </script>
+</body>
+</html>
